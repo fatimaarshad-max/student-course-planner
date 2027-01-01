@@ -1,0 +1,27 @@
+# Student Course Planner - for Apache / LiteSpeed (Hostinger)
+Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Always use https so passwords are encrypted on the way.
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Real files and folders are served normally.
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+  # A missing build file should stay a real 404.
+  RewriteRule ^assets/ - [L]
+  # Every other address opens the application.
+  RewriteRule ^ index.html [L]
+</IfModule>
+
+# Always re-check index.html so a new upload shows immediately.
+<IfModule mod_headers.c>
+  <Files "index.html">
+    Header set Cache-Control "no-cache"
+  </Files>
+</IfModule>
